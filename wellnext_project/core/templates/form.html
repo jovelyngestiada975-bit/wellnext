@@ -1,0 +1,30 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WellNext Register</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="{% if request.session.dark_mode %}dark{% endif %}">
+
+<div class="form-container">
+    <img src="{% static 'logo.png' %}" alt="WellNext Logo" class="logo-img-large">
+    <h1 class="gradient-text">WellNext</h1>
+    <p style="color: #666; margin-top: -10px;">Start your wellness journey</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="username" placeholder="Enter your username" required>
+        <button type="submit">Create Account</button>
+    </form>
+    
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    <a href="{% url 'login' %}" style="display:block; margin-top:10px; color:#2c5aa0; text-decoration:none;">I Already Have an ID</a>
+</div>
+
+</body>
+</html>

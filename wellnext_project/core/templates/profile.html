@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Profile</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body class="{% if request.session.dark_mode %}dark{% endif %}">
+<div class="profile-container">
+
+    <div style="text-align: center; margin-bottom: 20px;">
+        <img src="{% static 'logo.png' %}" alt="Logo" class="logo-img-large" style="width: 80px; height: 80px;">
+        <h1 class="gradient-text">My Profile</h1>
+    </div>
+
+    <div class="info">
+        <p><b>Username:</b> {{ user.username }}</p>
+        <p><b>User ID:</b> <span style="font-family: monospace; background: #eee; padding: 2px 5px; border-radius: 4px; color: #333;">{{ user.profile.wellnext_id }}</span></p>
+    </div>
+
+    <div class="card">
+        <h4>Edit Profile</h4>
+        <form method="POST">
+            {% csrf_token %}
+            <input name="new_username" placeholder="Enter new username" required>
+            <button type="submit">Save Changes</button>
+        </form>
+    </div>
+
+    <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px;">
+        <a href="{% url 'toggle_dark' %}" style="text-align: center; color: #4b6cb7; text-decoration: none;">
+            {% if request.session.dark_mode %}Switch to Light Mode ☀️{% else %}Switch to Dark Mode 🌙{% endif %}
+        </a>
+        <a href="{% url 'home' %}" style="text-align: center; color: #4b6cb7; text-decoration: none;">Back to Home</a>
+        <a href="{% url 'logout' %}" style="background: #e74c3c; color: white; padding: 10px; border-radius: 8px; text-align: center; text-decoration: none; font-weight: bold;">Logout</a>
+    </div>
+
+</div>
+</body>
+</html>

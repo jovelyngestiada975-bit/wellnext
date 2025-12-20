@@ -1,0 +1,29 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - WellNext</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="{% if request.session.dark_mode %}dark{% endif %}">
+
+<div class="form-container">
+    <img src="{% static 'logo.png' %}" alt="Logo" class="logo-img-large">
+    <h1 class="gradient-text">Welcome Back</h1>
+    
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="loginID" placeholder="Enter your Unique ID (WN-...)" required>
+        <button type="submit">Login</button>
+    </form>
+
+    {% if error %}
+        <p style="color: red; margin-top: 10px;">{{ error }}</p>
+    {% endif %}
+
+    <a href="{% url 'register' %}" style="display:block; margin-top:15px; color:#666; text-decoration:none;">Create Account</a>
+</div>
+
+</body>
+</html>

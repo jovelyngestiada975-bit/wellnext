@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WellNext - Home</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<!-- SERVER SIDE DARK MODE: Checks session variable -->
+<body class="{% if request.session.dark_mode %}dark{% endif %}">
+
+<header class="topbar">
+    <a href="{% url 'home' %}" class="logo" style="text-decoration: none;">
+        <img src="{% static 'logo.png' %}" alt="Logo" class="logo-img-small">
+        <span class="logo-text">WELLNEXT</span>
+    </a>
+
+    <div class="icons" style="display: flex; align-items: center; gap: 15px;">
+        <!-- DARK MODE LINK (Server Logic) -->
+        <a href="{% url 'toggle_dark' %}" style="text-decoration:none; font-size:1.5rem;">
+            {% if request.session.dark_mode %}☀️{% else %}🌙{% endif %}
+        </a>
+        
+        <a href="{% url 'profile' %}" style="text-decoration:none; font-size:1.5rem;">👤</a>
+        <a href="{% url 'logout' %}" style="text-decoration:none; font-size:1.2rem;">🚪 Logout</a>
+    </div>
+</header>
+
+<main class="feed">
+
+    {% if new_id %}
+    <div class="card" style="background: #dff9fb; border: 2px solid #2c5aa0; text-align:center;">
+        <h3 style="color:#2c5aa0">Welcome to WellNext!</h3>
+        <p>Your Unique ID is: <strong style="font-size:1.2rem; color:#5ba348;">{{ new_id }}</strong></p>
+        <p>Please copy this ID. You will need it to log in next time!</p>
+    </div>
+    {% endif %}
+
+    <div class="check-in-box">
+        <h3>How are you feeling today?</h3>
+        <form method="POST" style="display:flex; justify-content:center; flex-wrap:wrap; gap:10px;">
+            {% csrf_token %}
+            <select name="mood" required style="width:auto; margin:0;">
+                <option value="" disabled selected>Select your mood...</option>
+                <option value="Happy">😊 Happy & Energetic</option>
+                <option value="Calm">😌 Calm & Relaxed</option>
+                <option value="Anxious">😰 Anxious or Stressed</option>
+                <option value="Sad">😢 Sad or Low</option>
+                <option value="Tired">😴 Tired</option>
+            </select>
+            <button type="submit" style="width:auto; margin:0;">Check In</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <form method="POST">
+            {% csrf_token %}
+            <textarea name="post_text" rows="3" placeholder="Share your thoughts..."></textarea>
+            <button type="submit">Post Update</button>
+        </form>
+    </div>
+
+    <div id="postsContainer">
+        {% for post in posts %}
+        <div class="card">
+            <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                <div style="width:35px; height:35px; border-radius:50%; background:#e1e1e1; margin-right:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; color: #333;">
+                    {{ post.author.username|slice:":1"|upper }}
+                </div>
+                
+                <h4 style="margin: 0;">
+                    <a href="{% url 'view_user' post.author.id %}" style="text-decoration:none; color: #2c5aa0;">
+                        {{ post.author.username }}
+                    </a>
+                </h4>
+                
+                <small style="margin-left:auto; color:#999;">{{ post.created_at|date:"M d, H:i" }}</small>
+            </div>
+
+            <p {% if post.is_system %}style="color:#5ba348; font-style:italic;"{% endif %}>
+                {{ post.text }}
+            </p>
+
+            <div style="background:rgba(0,0,0,0.05); padding:10px; border-radius:10px; margin-top:15px;">
+                {% for comment in post.comments.all %}
+                <div class="comment" style="font-size:0.9rem; margin-bottom:5px;">
+                    <strong>{{ comment.author.username }}:</strong> {{ comment.text }}
+                </div>
+                {% empty %}
+                <div style="color:#aaa; font-size:0.8rem;">No comments yet</div>
+                {% endfor %}
+                
+                <form method="POST" style="margin-top:10px; display:flex; gap:5px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="post_id" value="{{ post.id }}">
+                    <input name="comment_text" placeholder="Add a comment..." required style="margin:0; padding:8px;">
+                    <button type="submit" style="width:auto; margin:0; padding:8px 15px;">Reply</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</main>
+</body>
+</html>
